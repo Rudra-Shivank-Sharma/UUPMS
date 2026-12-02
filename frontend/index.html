@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UUPMS | Unified UPI Payment Management System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">U</div>
+                <div>
+                    <h2>UUPMS</h2>
+                    <small>Payment Management</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-link active">Overview</a>
+                <a href="#accounts" class="nav-link">My Accounts</a>
+                <a href="#send-money" class="nav-link">Send Money</a>
+                <a href="#transactions" class="nav-link">Transactions</a>
+                <a href="#fraud" class="nav-link">Fraud Alerts</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="connection-status">
+                    <span class="status-dot"></span>
+                    <span id="connectionText">Connecting to database...</span>
+                </div>
+                <div id="authLinks">
+    <a href="/login" class="nav-link">Log in</a>
+    <a href="/register" class="nav-link">Create account</a>
+</div>
+
+<div id="userInfo" style="display: none;">
+    <p id="loggedInName"></p>
+    <p id="loggedInRole" class="muted"></p>
+    <button id="logoutButton" class="btn btn-secondary" type="button">
+        Logout
+    </button>
+</div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">PAYMENT MANAGEMENT</p>
+                    <h1>Dashboard</h1>
+                    <p class="muted">Monitor accounts, transactions and fraud alerts.</p>
+                </div>
+                <div class="topbar-actions">
+                    <span class="demo-badge">Academic Demo</span>
+                    <button id="refreshButton" class="btn btn-secondary" type="button">
+                        Refresh Data
+                    </button>
+                </div>
+            </header>
+
+            <section id="overview" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">OVERVIEW</p>
+                        <h2>Financial Summary</h2>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-icon">₹</div>
+                        <p class="stat-label">Total Account Balance</p>
+                        <h3 id="totalBalance">₹0.00</h3>
+                        <p class="muted">Across listed bank accounts</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon">▣</div>
+                        <p class="stat-label">Bank Accounts</p>
+                        <h3 id="accountCount">0</h3>
+                        <p class="muted">Accounts in the database</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon">↔</div>
+                        <p class="stat-label">Transactions</p>
+                        <h3 id="transactionCount">0</h3>
+                        <p class="muted">Recorded transaction history</p>
+                    </article>
+                </div>
+
+<div id="adminStatsGrid" class="stats-grid" style="display: none;">
+    <article class="stat-card">
+        <div class="stat-icon">U</div>
+        <p class="stat-label">Total Users</p>
+        <h3 id="adminTotalUsers">—</h3>
+        <p class="muted">Registered users</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon">▣</div>
+        <p class="stat-label">Active Accounts</p>
+        <h3 id="adminActiveAccounts">—</h3>
+        <p class="muted">Active bank accounts</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon">↔</div>
+        <p class="stat-label">Total Transactions</p>
+        <h3 id="adminTotalTransactions">—</h3>
+        <p class="muted">All recorded transactions</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon">!</div>
+        <p class="stat-label">Fraud Flags</p>
+        <h3 id="adminFraudFlags">—</h3>
+        <p class="muted">Recorded fraud alerts</p>
+    </article>
+</div>
+
+            </section>
+
+            <section id="accounts" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">LINKED BANKING</p>
+                        <h2>Bank Accounts</h2>
+                    </div>
+                    <span class="muted">Account numbers are masked</span>
+                </div>
+
+                <div id="accountsGrid" class="accounts-grid">
+                    <div class="empty-state">Loading bank accounts...</div>
+                </div>
+            </section>
+
+            <section id="send-money" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">QUICK PAYMENT</p>
+                        <h2>Send Money</h2>
+                        <p class="muted">Make a simulated transfer between listed accounts.</p>
+                    </div>
+                </div>
+
+                <div class="transfer-card">
+                    <form id="transferForm" class="transfer-form">
+                        <div class="form-group">
+                            <label for="senderAccount">From account</label>
+                            <select id="senderAccount" name="sender_account_id" required>
+                                <option value="">Select sender account</option>
+                            </select>
+                        </div>
+
+                        <div class="transfer-arrow" aria-hidden="true">↓</div>
+
+                        <div class="form-group">
+                            <label for="receiverAccount">To account</label>
+                            <select id="receiverAccount" name="receiver_account_id" required>
+                                <option value="">Select receiver account</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="transferAmount">Amount (₹)</label>
+                            <input
+                                id="transferAmount"
+                                name="amount"
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                placeholder="Enter amount"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="transferRemark">Remark (optional)</label>
+                            <input
+                                id="transferRemark"
+                                name="remark"
+                                type="text"
+                                maxlength="255"
+                                placeholder="e.g. Lunch payment"
+                            >
+                        </div>
+
+                        <button id="transferButton" class="btn btn-primary" type="submit">
+                            Send Money
+                        </button>
+                    </form>
+
+                    <p id="transferMessage" class="message" role="status" aria-live="polite"></p>
+                    <p class="muted small-note">
+                        Demo only: no real money is transferred.
+                    </p>
+                </div>
+            </section>
+
+            <section id="transactions" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">ACTIVITY</p>
+                        <h2>Transaction History</h2>
+                    </div>
+                    <span id="transactionLabel" class="muted">Recent transactions</span>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Sender</th>
+                                    <th>Receiver</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsBody">
+                                <tr>
+                                    <td colspan="6" class="empty-state">
+                                        Loading transactions...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="tableFooter" class="table-footer">
+                        Transaction records are loaded from MySQL.
+                    </div>
+                </div>
+            </section>
+
+            <section id="fraud" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">RISK MONITORING</p>
+                        <h2>Fraud Detection Center</h2>
+                        <p class="muted">Review transactions flagged by the database rules.</p>
+                    </div>
+                    <button id="detectFraudButton" class="btn btn-primary" type="button">
+                        Run Detection
+                    </button>
+                </div>
+
+                <div class="stats-grid fraud-stats">
+                    <article class="stat-card">
+                        <p class="stat-label">Total Flags</p>
+                        <h3 id="fraudTotal">0</h3>
+                    </article>
+                    <article class="stat-card">
+                        <p class="stat-label">High Severity</p>
+                        <h3 id="fraudHigh">0</h3>
+                    </article>
+                    <article class="stat-card">
+                        <p class="stat-label">Pending Review</p>
+                        <h3 id="fraudPending">0</h3>
+                    </article>
+                </div>
+
+                <p id="fraudMessage" class="message" role="status" aria-live="polite"></p>
+
+                <div class="table-card">
+                    <div class="section-heading table-heading">
+                        <h3>Flagged Transactions</h3>
+                        <span id="fraudLabel" class="muted">Fraud alerts</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Sender</th>
+                                    <th>Receiver</th>
+                                    <th>Amount</th>
+                                    <th>Reason</th>
+                                    <th>Severity</th>
+                                    <th>Review Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fraudTableBody">
+                                <tr>
+                                    <td colspan="7" class="empty-state">
+                                        Loading fraud alerts...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                <p>UUPMS · DBMS Academic Project · Simulated payment environment</p>
+            </footer>
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+SHOW CREATE TABLE BankAccounts;
+SHOW CREATE TABLE Users;
